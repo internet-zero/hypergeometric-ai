@@ -66,7 +66,9 @@ class _OllamaCompletions:
     def _call_sync(self, **kwargs: Any) -> _CompletionResponse:
         model = kwargs["model"]
         messages = kwargs["messages"]
-        max_tokens = min(int(kwargs.get("max_completion_tokens", self._num_predict)), self._num_predict)
+        max_tokens = min(
+            int(kwargs.get("max_completion_tokens", self._num_predict)), self._num_predict
+        )
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
@@ -101,7 +103,9 @@ class _OllamaCompletions:
             fn = tc.get("function", {})
             args = fn.get("arguments", {})
             arg_str = args if isinstance(args, str) else json.dumps(args)
-            tool_calls.append(_ToolCall(function=_FunctionCall(name=fn.get("name", ""), arguments=arg_str)))
+            tool_calls.append(
+                _ToolCall(function=_FunctionCall(name=fn.get("name", ""), arguments=arg_str))
+            )
 
         return _CompletionResponse(
             choices=[_Choice(message=_Message(content=content, tool_calls=tool_calls))],

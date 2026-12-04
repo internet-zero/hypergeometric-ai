@@ -198,9 +198,9 @@ def _draw_paired_bernoulli(
         if p <= phigh:
             q = p - 0.5
             r = q * q
-            return (
-                (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q
-            ) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0)
+            return ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (
+                ((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1.0
+            )
         q = math.sqrt(-2.0 * math.log(1.0 - p))
         return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / (
             (((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1.0
@@ -242,7 +242,9 @@ def evaluate_system_seed(
         if rule.has_interaction_trap:
             interaction_traps_total += 1
 
-        _, b_with_obs = _draw_paired_bernoulli(rng, rule.p_a_with, rule.p_b_with, rule.rho, n_probes)
+        _, b_with_obs = _draw_paired_bernoulli(
+            rng, rule.p_a_with, rule.p_b_with, rule.rho, n_probes
+        )
 
         uses_twin_cluster = system_name in ("Hypergeometric (No-Repair)", "Hypergeometric (Full)")
         if rule.twin_group is not None and not uses_twin_cluster:
@@ -352,7 +354,9 @@ def evaluate_system_seed(
         "post_compliance": 100.0 * sum(post_compliance) / len(post_compliance),
         "twin_false_delete": 100.0 * len(twin_groups_deleted_both) / max(1, total_twin_groups),
         "dead_weight_pruned": 100.0 * dead_weight_pruned / max(1, dead_weight_total),
-        "interaction_regressions": 100.0 * interaction_regressions / max(1, interaction_traps_total),
+        "interaction_regressions": 100.0
+        * interaction_regressions
+        / max(1, interaction_traps_total),
         "certified_rules": 100.0 * certified_count / len(rules),
     }
 

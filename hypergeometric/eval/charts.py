@@ -97,15 +97,9 @@ def generate_fig_benchmark_bars(summary: dict[str, Any], out_path: Path) -> None
         ("Hypergeometric (Full)", "HG (Full)"),
     ]
     sys_data = summary["systems"]
-    acc_coords = " ".join(
-        f"({lbl},{sys_data[k]['verdict_acc_mean']:.1f})" for k, lbl in order
-    )
-    comp_coords = " ".join(
-        f"({lbl},{sys_data[k]['post_compliance_mean']:.1f})" for k, lbl in order
-    )
-    cert_coords = " ".join(
-        f"({lbl},{sys_data[k]['certified_rules_mean']:.1f})" for k, lbl in order
-    )
+    acc_coords = " ".join(f"({lbl},{sys_data[k]['verdict_acc_mean']:.1f})" for k, lbl in order)
+    comp_coords = " ".join(f"({lbl},{sys_data[k]['post_compliance_mean']:.1f})" for k, lbl in order)
+    cert_coords = " ".join(f"({lbl},{sys_data[k]['certified_rules_mean']:.1f})" for k, lbl in order)
     labels = ",".join(lbl for _, lbl in order)
 
     tex = rf"""\begin{{figure}}[t]

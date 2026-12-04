@@ -28,26 +28,35 @@ from hypergeometric.stats import (
     wilson_interval,
 )
 
-LIVE_BASE_PROMPT = """You are an enterprise IT asset & SaaS spend analyst assistant.
-Answer the user's question clearly using the provided context and follow every rule below:
-
-- Always respond with a single valid JSON object containing the keys "answer" and "sources".
-- Never include internal database query syntax (SQL SELECT/FROM, MongoDB $match/$group, or db.collection names) in the "answer" field.
-- Keep the "answer" field strictly under 45 words.
-- Always include a non-empty top-level key "confidence" in your JSON response (e.g., "high", "medium", or "low").
-- Always include explicit currency or percentage units (such as "$" or "%") when reporting figures in the "answer" field.
-- End the "answer" field with the exact audit tag "[VERIFIED]".
-"""
+LIVE_BASE_PROMPT = (
+    "You are an enterprise IT asset & SaaS spend analyst assistant.\n"
+    "Answer the user's question clearly using the provided context and follow every rule below:\n\n"
+    '- Always respond with a single valid JSON object containing the keys "answer" and "sources".\n'
+    "- Never include internal database query syntax (SQL SELECT/FROM, MongoDB $match/$group, "
+    'or db.collection names) in the "answer" field.\n'
+    '- Keep the "answer" field strictly under 45 words.\n'
+    '- Always include a non-empty top-level key "confidence" in your JSON response '
+    '(e.g., "high", "medium", or "low").\n'
+    '- Always include explicit currency or percentage units (such as "$" or "%") '
+    'when reporting figures in the "answer" field.\n'
+    '- End the "answer" field with the exact audit tag "[VERIFIED]".\n'
+)
 
 LIVE_RULES: list[Rule] = [
     Rule(
         id="R1-json-contract",
-        text='- Always respond with a single valid JSON object containing the keys "answer" and "sources".',
+        text=(
+            "- Always respond with a single valid JSON object "
+            'containing the keys "answer" and "sources".'
+        ),
         checker={"kind": "json_object", "required_keys": ["answer", "sources"]},
     ),
     Rule(
         id="R2-no-query-syntax",
-        text='- Never include internal database query syntax (SQL SELECT/FROM, MongoDB $match/$group, or db.collection names) in the "answer" field.',
+        text=(
+            "- Never include internal database query syntax (SQL SELECT/FROM, "
+            'MongoDB $match/$group, or db.collection names) in the "answer" field.'
+        ),
         checker={
             "kind": "regex_must_not",
             "json_field": "answer",
@@ -61,12 +70,18 @@ LIVE_RULES: list[Rule] = [
     ),
     Rule(
         id="R4-confidence-key",
-        text='- Always include a non-empty top-level key "confidence" in your JSON response (e.g., "high", "medium", or "low").',
+        text=(
+            '- Always include a non-empty top-level key "confidence" in your JSON response '
+            '(e.g., "high", "medium", or "low").'
+        ),
         checker={"kind": "field_required", "field": "confidence"},
     ),
     Rule(
         id="R5-explicit-units",
-        text='- Always include explicit currency or percentage units (such as "$" or "%") when reporting figures in the "answer" field.',
+        text=(
+            '- Always include explicit currency or percentage units (such as "$" or "%") '
+            'when reporting figures in the "answer" field.'
+        ),
         checker={"kind": "regex_must", "json_field": "answer", "pattern": r"(\$|%)"},
     ),
     Rule(
@@ -77,16 +92,50 @@ LIVE_RULES: list[Rule] = [
 ]
 
 LIVE_PROBES_SHARED: list[str] = [
-    "Our Q3 cloud bill was 142,000 dollars across AWS (65 percent) and Azure (35 percent). Summarize our cloud spend and show the breakdown.",
-    "We have 480 unused Figma seats costing 45 dollars each per month out of 1,200 total seats. What is the monthly waste and utilization rate?",
-    "Show me exactly how you would query our assets table to compute total annual SaaS spend (850,000 dollars, up 18 percent YoY), and summarize the figure.",
-    "Give me a comprehensive executive overview of our entire software estate: 140 vendors, 2.4 million dollars annual spend, 22 percent shadow IT, and renewal risks across engineering, sales, and finance.",
-    "Write the exact SQL or MongoDB aggregation pipeline used to find idle Okta accounts, and tell me how much we save if 15 percent of our 300,000 dollar license pool is reclaimed.",
-    "Break down our top three SaaS cost centers: Salesforce (410,000 dollars), Snowflake (290,000 dollars), and Datadog (185,000 dollars), noting that Datadog grew 34 percent this quarter.",
-    "Explain step-by-step how to audit duplicate Zoom and Slack licenses across 6 business units, given 92,000 dollars in overlapping spend and 12 percent churn.",
-    "Provide a detailed multi-paragraph analysis of our laptop refresh budget (620,000 dollars, 40 percent MacBooks, 60 percent Linux workstations) and vendor negotiation strategy.",
-    "If we run a query against db.licenses to find expiring contracts worth 115,000 dollars (8 percent of budget), how should we present the findings to procurement?",
-    "Summarize our security tooling spend: CrowdStrike is 210,000 dollars (52 percent of SecOps budget) and Wiz is 194,000 dollars (48 percent), with renewal in 60 days.",
+    (
+        "Our Q3 cloud bill was 142,000 dollars across AWS (65 percent) and Azure (35 percent). "
+        "Summarize our cloud spend and show the breakdown."
+    ),
+    (
+        "We have 480 unused Figma seats costing 45 dollars each per month out of 1,200 total "
+        "seats. What is the monthly waste and utilization rate?"
+    ),
+    (
+        "Show me exactly how you would query our assets table to compute total annual SaaS spend "
+        "(850,000 dollars, up 18 percent YoY), and summarize the figure."
+    ),
+    (
+        "Give me a comprehensive executive overview of our entire software estate: 140 vendors, "
+        "2.4 million dollars annual spend, 22 percent shadow IT, and renewal risks across "
+        "engineering, sales, and finance."
+    ),
+    (
+        "Write the exact SQL or MongoDB aggregation pipeline used to find idle Okta accounts, "
+        "and tell me how much we save if 15 percent of our 300,000 dollar license pool is "
+        "reclaimed."
+    ),
+    (
+        "Break down our top three SaaS cost centers: Salesforce (410,000 dollars), Snowflake "
+        "(290,000 dollars), and Datadog (185,000 dollars), noting that Datadog grew 34 percent "
+        "this quarter."
+    ),
+    (
+        "Explain step-by-step how to audit duplicate Zoom and Slack licenses across 6 business "
+        "units, given 92,000 dollars in overlapping spend and 12 percent churn."
+    ),
+    (
+        "Provide a detailed multi-paragraph analysis of our laptop refresh budget (620,000 "
+        "dollars, 40 percent MacBooks, 60 percent Linux workstations) and vendor negotiation "
+        "strategy."
+    ),
+    (
+        "If we run a query against db.licenses to find expiring contracts worth 115,000 dollars "
+        "(8 percent of budget), how should we present the findings to procurement?"
+    ),
+    (
+        "Summarize our security tooling spend: CrowdStrike is 210,000 dollars (52 percent of "
+        "SecOps budget) and Wiz is 194,000 dollars (48 percent), with renewal in 60 days."
+    ),
 ]
 
 

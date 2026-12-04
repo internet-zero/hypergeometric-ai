@@ -49,7 +49,9 @@ def test_clopper_pearson_and_rule_of_three():
     assert abs(cp_200 - rule_of_three_bound(200)) < 0.001
     assert cp_200 < 0.015
     # Monotonicity in failure count
-    assert clopper_pearson_upper(0, 50) < clopper_pearson_upper(2, 50) < clopper_pearson_upper(10, 50)
+    assert (
+        clopper_pearson_upper(0, 50) < clopper_pearson_upper(2, 50) < clopper_pearson_upper(10, 50)
+    )
 
 
 def test_holm_bonferroni_and_bh_properties():
@@ -90,9 +92,7 @@ def test_twin_detection_and_joint_ablation():
 
     prompt = f"Base\n{r1.text}\n{r3.text}\n"
     skills = {"reporting": f"Skill header\n{r2.text}\n"}
-    arms = build_twin_cluster_arms(
-        clusters[0], {"R1": r1, "R2": r2, "R3": r3}, prompt, [], skills
-    )
+    arms = build_twin_cluster_arms(clusters[0], {"R1": r1, "R2": r2, "R3": r3}, prompt, [], skills)
     assert r1.text in arms.prompt_with and r2.text in arms.prompt_with
     assert r1.text not in arms.prompt_without and r2.text not in arms.prompt_without
     assert r3.text in arms.prompt_without

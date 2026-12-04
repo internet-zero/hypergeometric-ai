@@ -78,11 +78,17 @@ def generate_repair_variants(rule: Rule) -> list[RepairCandidate]:
         ),
         RepairCandidate(
             strategy="checklist_anchored",
-            rewritten_text=f"- [MANDATORY CHECK BEFORE REPLYING] {core} Verify compliance before emitting output.",
+            rewritten_text=(
+                f"- [MANDATORY CHECK BEFORE REPLYING] {core} "
+                "Verify compliance before emitting output."
+            ),
         ),
         RepairCandidate(
             strategy="positive_negative_pair",
-            rewritten_text=f"- {core} Failing this requirement invalidates the response; double-check every field.",
+            rewritten_text=(
+                f"- {core} Failing this requirement invalidates the response; "
+                "double-check every field."
+            ),
         ),
     ]
     if kind == "word_limit":
@@ -104,7 +110,8 @@ def generate_repair_variants(rule: Rule) -> list[RepairCandidate]:
                 strategy="negative_example_anchored",
                 rewritten_text=(
                     f'- FORBIDDEN SYNTAX IN "{field}": {core} '
-                    "Describe logic in plain English only (no SQL SELECT/FROM, no Mongo $match/$group, no db.collection calls)."
+                    "Describe logic in plain English only "
+                    "(no SQL SELECT/FROM, no Mongo $match/$group, no db.collection calls)."
                 ),
             )
         )

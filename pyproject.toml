@@ -57,5 +57,6 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-# SVG template lines in the asset generator cannot fit the line limit
+# SVG and LaTeX/TikZ template lines in asset generators cannot fit the line limit
 "scripts/*" = ["E501"]
+"hypergeometric/eval/charts.py" = ["E501"]
