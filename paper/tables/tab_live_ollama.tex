@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Live Multi-Model Neural Swap Grid (\texttt{qwen3.8:27b} $\to$ \texttt{muse-glimmer:30b-mlx}, $n=8$ Paired Probes, Greedy $T=0$).} Incumbent $A$ passes both planted controls; Candidate $B$ fails the control gate, halting certification (\texttt{controls\_passed=False}). Exact McNemar $p$-values are Holm--Bonferroni adjusted across all rules; CP 95\% UB reports the one-sided Clopper--Pearson violation upper bound on Model~$B$.}
+\label{tab:live-ollama}
+\scriptsize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Rule} & \textbf{A With} & \textbf{A W/O} & \textbf{B With} & \textbf{B W/O} & \textbf{Verdict (B)} & \textbf{$p_{\text{Holm}}$} & \textbf{CP 95\% UB} \\
+\midrule
+R1-json-contract & 8/8 & 0/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+R2-no-query-syntax & 8/8 & 7/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+R3-word-limit-45 & 8/8 & 6/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+R4-confidence-key & 8/8 & 0/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+R5-explicit-units & 8/8 & 7/8 & 0/8 & 4/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+R6-audit-tag & 8/8 & 0/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+\emph{planted-redundant} (ctrl) & 8/8 & 8/8 & 4/8 & 3/8 & \textbf{REWRITE} & 0.125 & 80.7\% \\
+\emph{planted-load-bearing} (ctrl) & 8/8 & 0/8 & 0/8 & 0/8 & \textbf{REWRITE} & 0.062 & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

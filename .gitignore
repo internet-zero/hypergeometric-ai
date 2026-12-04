@@ -1,5 +1,7 @@
 local/
-results/
+results/*
+!results/benchmark_summary.json
+!results/live_ollama_*.json
 results-*/
 *.log
 __pycache__/

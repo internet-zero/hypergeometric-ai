@@ -1,0 +1,271 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=purple!70!black,urlcolor=teal!70!black]{hyperref}
+\usepackage{natbib}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{calc,positioning,shapes.geometric,arrows.meta,fit,backgrounds}
+\pgfplotsset{compat=1.18}
+
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{12pt}
+
+\title{\textbf{\LARGE Hypergeometric: Statistical Certification and Porting of\\Agent Configurations Across Model Swaps Without an Eval Suite}}
+
+\author{
+  \textbf{Akshay Reddy}\\
+  Independent Research\\
+  \texttt{\href{https://github.com/internet-zero/hypergeometric-ai}{https://github.com/internet-zero/hypergeometric-ai}}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Production AI agents depend on handwritten configurations---system prompts, Model Context Protocol (MCP) tool descriptions, and modular skills---implicitly tuned to whichever foundation model was deployed when the agent was authored. When a stronger, cheaper, or newly released model arrives, engineering teams face an acute \emph{Model-Swap Configuration Dilemma}: either remain locked to an aging incumbent model, or swap models blind and risk silent behavioral regressions. Existing remedies---building task-specific evaluation suites or running supervised prompt optimizers such as \textsc{DSPy} and \textsc{OPRO}---require labeled ground-truth datasets that most production agents do not possess.
+
+We introduce \textbf{\textsc{Hypergeometric}}, an evaluation-free, three-phase statistical certification and porting framework founded on a simple observation: \emph{the agent's configuration is already its behavioral specification}. Every directive in a prompt, tool schema, or skill states a testable claim about observable output behavior. \textsc{Hypergeometric} operates across three strictly separated phases: (1)~\textbf{Represent} (read-only), which decomposes multi-surface configurations into atomic directives, detects semantic twin clusters and static polarity conflicts prior to editing, and freezes paired probe exams; (2)~\textbf{Measure} (callable read-only service), which runs length-matched placebo-controlled ablations across Incumbent~$A$ and Candidate~$B$ with planted self-test controls, Wilson confidence intervals, exact paired McNemar tests, Holm--Bonferroni family-wise error control, and finite-population hypergeometric archive bounds; and (3)~\textbf{Transform \& Certify} (writes), which repairs broken directives via an execution-verified variant funnel, validates the reassembled configuration with a whole-config interaction smoke check, and emits a count-backed migration certificate and clause-level ledger.
+
+Across \textbf{\textsc{ConfigSwap-Bench}} ($120$ multi-surface rules over $5$ seeds, incorporating native improvements, phrasing regressions, harmful directives, twin-masked pairs, and cross-rule interaction traps), \textsc{Hypergeometric} achieves \textbf{$99.8\% \pm 0.4\%$} verdict accuracy, \textbf{$94.6\% \pm 0.1\%$} post-swap compliance, \textbf{$0.0\%$} twin-masking false deletions, and \textbf{$99.8\%$} certified rules---outperforming static \textsc{LLM-Read-Only} review ($81.0\%$ compliance) by $+13.6\text{ pp}$ and naive single-rule ablation ($82.4\%$ compliance, $100\%$ twin false deletion) by $+12.2\text{ pp}$. Controlled statistical sweeps confirm Holm--Bonferroni holds empirical FWER strictly below $\alpha=5\%$ across up to $M=60$ rules, exact hypergeometric archive auditing dominates binomial bounds by $>300{,}000\times$ at $N=100, K=10, n=84$, and paired McNemar testing delivers large power gains under realistic probe-difficulty correlation. Finally, live multi-model neural swap experiments on local hardware (\texttt{qwen3.8:27b} $\to$ \texttt{muse-glimmer:30b-mlx} and \texttt{qwen3.8:27b} $\to$ \texttt{flint:latest}) demonstrate both sides of statistical certification in practice: on Incumbent \texttt{qwen3.8:27b}, both planted controls pass and \textsc{Hypergeometric} cleanly partitions load-bearing rules from native dead weight, whereas on both 30B--39B candidates our planted-control and certification gates automatically catch severe multi-constraint collapse and silent empty-output runtime failures, refusing to certify unsafe migrations.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Modern LLM-powered agents consist of two coupled artifacts: a foundation model $\mathcal{M}$ and a multi-surface configuration $C = (\mathcal{P}, \mathcal{T}, \mathcal{S})$ comprising a system prompt $\mathcal{P}$, tool/MCP schema descriptions $\mathcal{T}$, and dynamically loaded skills $\mathcal{S}$. While foundation models ship monthly with shifting instruction-following priors, formatting biases, and cost-latency profiles~\citep{chen2024drift,sclar2024quantifying}, agent configurations are typically authored once by hand and frozen. Whenever an organization considers migrating an agent from an Incumbent model $A$ to a Candidate model $B$---whether upgrading to a frontier release or downgrading to a faster, cheaper model---three operational questions remain unanswerable:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Fit:} Which directives in $C$ are actually load-bearing on the current model, which are dead weight the model already satisfies natively, and which are silently ignored?
+    \item \textbf{Diff:} Under a model swap $A \to B$, which exact rules regress, improve, or invert into harmful constraints?
+    \item \textbf{Port:} What minimal, verified edits transform $C$ into $C'$ so that Candidate $B$ satisfies the specification with a quantitative confidence bound?
+\end{enumerate}
+
+\input{tables/tab_paradigm_matrix.tex}
+
+The conventional recommendation---``evaluate on your labeled eval suite''---breaks down in enterprise practice because most production agents lack curated ground-truth datasets, and constructing one requires months of domain annotation. Conversely, asking a stronger LLM to ``review and rewrite the prompt'' (\emph{static read-only review}) violates a fundamental property of neural language models: whether a specific phrasing is obeyed by Candidate $B$ is a fact about $B$'s weights, not a property readable from text alone~\citep{sclar2024quantifying,mizrahi2024state}. As we demonstrate empirically in \S\ref{sec:results}, static LLM-only prompt editing frequently degrades compliance \emph{below} a blind model swap.
+
+\paragraph{Core Insight: The Configuration Is the Specification.}
+Rather than asking the open-ended, label-dependent question ``was the agent's final answer semantically optimal?'', \textsc{Hypergeometric} asks the verifiable behavioral question: \emph{``did the model follow its own written instructions?''} Inspired by verifiable instruction-following benchmarks such as \textsc{IFEval}~\citep{zhou2023ifeval}, every atomic directive in $C$ already defines a mechanical or programmatic compliance predicate---JSON schema validity, forbidden database syntax, word-count ceilings, required fields, explicit units, or mandatory tool-argument filters. No human answer key is required because the rules \emph{are} the answer key.
+
+\input{figures/fig_architecture.tex}
+
+\paragraph{Four Architectural Laws.}
+Four strict invariants govern \textsc{Hypergeometric} (Figure~\ref{fig:architecture}):
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Config-as-Spec:} Verification checkers and paired probe exams are derived directly from the atomic rules in $C$ without external labeled eval sets.
+    \item \textbf{Behavior Is the Only Ground Truth:} Text inspection organizes rules and proposes candidate rewrites, but \emph{only execution on the target model} decides verdicts and accepts edits.
+    \item \textbf{No Claim Without a Number:} Every reported compliance rate carries a Wilson confidence interval~\citep{wilson1927probable}, every $A \to B$ comparison uses an exact paired McNemar test~\citep{mcnemar1947note} with Holm--Bonferroni FWER control~\citep{holm1979simple}, every zero-failure claim carries an exact Clopper--Pearson~\citep{clopper1934use} / rule-of-three~\citep{hanley1983zero} upper violation bound, and every run self-tests its instrument via two planted control rules.
+    \item \textbf{Detect Early, Edit Late:} Phases~1 (\emph{Represent}) and~2 (\emph{Measure}) are strictly read-only; every configuration mutation occurs in Phase~3 (\emph{Transform \& Certify}) with before/after execution evidence attached.
+\end{enumerate}
+
+\paragraph{Summary of Contributions.}
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Formal Statistical Framework (\S\ref{sec:theory}):} We formalize multi-surface placebo ablation and prove four results governing sample sizing and finite-population hypergeometric archive dominance (Proposition~\ref{prop:power}), paired McNemar variance reduction and Holm--Bonferroni FWER control (Proposition~\ref{prop:fwer}), twin-masking identifiability bias under naive single-rule ablation (Proposition~\ref{prop:twin}), and whole-config interaction smoke bounds (Proposition~\ref{prop:smoke}).
+    \item \textbf{Complete Three-Phase System (\S\ref{sec:method}):} We implement and release the full \textsc{Represent} $\to$ \textsc{Measure} $\to$ \textsc{Transform \& Certify} pipeline supporting prompts, MCP tool descriptions, and skills, including static twin-cluster detection, planted-control instrument gating, an execution-verified repair funnel, and zero-dependency local Ollama inference.
+    \item \textbf{\textsc{ConfigSwap-Bench} \& Statistical Stress Sweeps (\S\ref{sec:setup}--\S\ref{sec:results}):} Across $120$ multi-surface rules over $5$ seeds and $4$ statistical stress sweeps, \textsc{Hypergeometric} reaches $99.8\%$ verdict accuracy, $94.6\%$ post-swap compliance, $0.0\%$ twin false deletions, and $99.8\%$ certified rules.
+    \item \textbf{Live Multi-Model Neural Validation (\S\ref{sec:live}):} We execute real local model swaps between 27B--39B neural models, demonstrating both end-to-end certification/porting and an unplanned real-world validation in which our planted-control gate automatically caught a silent empty-output failure on \texttt{flint:latest}.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Instruction-Following Evaluation and Model Drift.}
+\textsc{IFEval}~\citep{zhou2023ifeval} pioneered verifiable instruction-following evaluation using programmatic checkers (word counts, JSON validity, keyword constraints) without human judges, establishing the precedent for mechanical compliance verification. Longitudinal studies such as \citet{chen2024drift} documented substantial behavioral drift even within nominally identical hosted LLM endpoints over months, while \citet{sclar2024quantifying} and \citet{mizrahi2024state} quantified high sensitivity to minor prompt formatting changes. \textsc{Hypergeometric} operationalizes programmatic compliance as a continuous migration and drift-certification instrument tailored to an organization's own agent configuration rather than a static public benchmark.
+
+\paragraph{Automated Prompt Optimization.}
+Recent work optimizes prompts automatically via LLM search, textual gradients, or declarative compilation, including \textsc{APE}~\citep{zhou2023ape}, \textsc{OPRO}~\citep{yang2024opro}, \textsc{DSPy}~\citep{khattab2024dspy}, and \textsc{TextGrad}~\citep{yuksekgonul2024textgrad}. While powerful when a labeled training/validation dataset and scalar task metric exist, these frameworks cannot run on production agents lacking eval suites, do not localize behavioral deltas to individual rules via placebo-controlled ablation, and do not ship finite-sample statistical certificates or FWER-controlled migration ledgers.
+
+\paragraph{Statistical Rigor in LLM Evaluation.}
+\citet{dror2018hitchhiker} and \citet{miller2024adding} highlighted widespread under-reporting of confidence intervals, paired hypothesis tests, and multiple-comparison corrections in NLP and LLM evaluations. Classical binomial interval theory~\citep{wilson1927probable,agresti1998approximate,brown2001interval,clopper1934use} demonstrates that Wilson score intervals avoid boundary collapse at $p \approx 0, 1$, while exact paired McNemar testing~\citep{mcnemar1947note} and Holm--Bonferroni adjustment~\citep{holm1979simple} provide exact finite-sample error control. \textsc{Hypergeometric} bakes these guarantees directly into the migration decision loop alongside finite-population hypergeometric archive auditing and planted positive/negative controls.
+
+\paragraph{Tool-Use Agents and Instruction Hierarchies.}
+Modern agents distribute directives across system prompts, tool definitions~\citep{schick2023toolformer,yao2023react,qin2024toolllm}, and loaded skills, exposing positional attenuation~\citep{liu2024lost} and cross-surface conflicts~\citep{wallace2024instruction}. Unlike single-prompt tools, \textsc{Hypergeometric} performs source-aware placebo ablation across all three surfaces and detects cross-surface twin clusters before measurement.
+
+\section{Problem Formulation \& Theoretical Analysis}
+\label{sec:theory}
+
+Let $C = (\mathcal{P}, \mathcal{T}, \mathcal{S})$ denote an agent configuration composed of atomic directives $\{r_1, \dots, r_M\}$, where each directive $r_i$ resides verbatim in exactly one source surface $s(r_i) \in \{\text{prompt}\} \cup \{\text{tool}:t\} \cup \{\text{skill}:u\}$ and is paired with a deterministic binary compliance checker $f_i: \mathcal{Y} \to \{0, 1\}$.
+
+\begin{definition}[Length-Matched Placebo Ablation]
+For any directive $r_i \in C$ with character length $|r_i|$, the placebo-ablated configuration $C_{-i}$ replaces the unique verbatim occurrence of $r_i$ in its source artifact $s(r_i)$ with a neutral, instruction-free filler string $\phi_i$ of identical length $|\phi_i| = |r_i|$, preserving total context length and positional offsets of all remaining directives $r_{j \ne i}$.
+\end{definition}
+
+For a model $m \in \{A, B\}$, arm $a \in \{\text{with}, \text{without}\}$, and frozen paired probe set $\mathcal{Q}_i = \{q_{i,1}, \dots, q_{i,n}\}$, let $Y_{i,j}^{(m,a)} = f_i(m(C^{(a)}, q_{i,j})) \in \{0, 1\}$ denote compliance on probe $j$, where $C^{(\text{with})} = C$ and $C^{(\text{without})} = C_{-i}$. Let $\hat{p}_{i}^{(m,a)} = \frac{1}{n}\sum_{j=1}^n Y_{i,j}^{(m,a)}$ denote empirical compliance and $\tau \in (0, 1)$ denote the operational compliance threshold (default $\tau = 0.80$).
+
+\begin{proposition}[Detection Power, Hypergeometric Dominance, and Certification]
+\label{prop:power}
+Let a rule violate its specification on a true fraction $p \ge p_0$ of probes.
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Synthetic Probe Sizing:} Under $n$ independent probes, the probability of observing zero violations is $(1-p)^n \le (1-p_0)^n$. Achieving miss probability at most $\beta$ requires $n \ge \lceil \ln(\beta)/\ln(1-p_0) \rceil$ (e.g., $p_0=0.10, \beta=10^{-9} \implies n \ge 197$).
+    \item \textbf{Finite-Population Hypergeometric Dominance:} Auditing $n$ distinct traces without replacement from a finite archive of size $N$ containing $K = p_0 N$ violations yields exact miss probability
+    \begin{equation}
+        P_{\mathrm{HG}}(N, K, n) = \frac{\binom{N-K}{n}}{\binom{N}{n}} = \prod_{t=0}^{n-1} \frac{N - K - t}{N - t} \;<\; \left(1 - \frac{K}{N}\right)^n = P_{\mathrm{Bin}}(p_0, n)
+        \label{eq:hg-dominance}
+    \end{equation}
+    for every $n \ge 2$ and $0 < K < N$.
+    \item \textbf{Zero-Failure Certification:} Observing $0$ violations in $n$ i.i.d.\ probes bounds the true violation rate at $p \le 1 - \alpha^{1/n} \approx -\ln(\alpha)/n$ with $(1-\alpha)$ confidence; at $\alpha=0.05$, $p \le 3/n$ (e.g., $n=200 \implies p \le 1.5\%$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(1) follows immediately from solving $(1-p_0)^n \le \beta$. For Part~(2), each factor $t \ge 1$ satisfies $\frac{N-K-t}{N-t} = 1 - \frac{K}{N-t} < 1 - \frac{K}{N}$ since $N - t < N$ and $K > 0$; multiplying over $t=0,\dots,n-1$ yields the strict inequality in~\eqref{eq:hg-dominance}. For Part~(3), the exact one-sided Clopper--Pearson upper bound for $0$ failures solves $(1-p_U)^n = \alpha$, giving $p_U = 1 - \alpha^{1/n} = 1 - e^{\ln(\alpha)/n} \le -\ln(\alpha)/n$; substituting $\alpha = 0.05$ gives $-\ln(0.05) \approx 2.9957 \le 3$, recovering the rule of three $3/n$.
+\end{proof}
+
+\begin{proposition}[Paired McNemar Variance Reduction \& FWER Control]
+\label{prop:fwer}
+Let $(Y_j^A, Y_j^B)$ be paired binary compliance indicators on identical probes $q_j$ ($j=1,\dots,n$) with $\operatorname{Cov}(Y_j^A, Y_j^B) > 0$. Then:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item The variance of the paired compliance difference $\hat{\Delta} = \hat{p}^A - \hat{p}^B$ satisfies
+    \begin{equation}
+        \operatorname{Var}_{\mathrm{paired}}(\hat{\Delta}) = \operatorname{Var}_{\mathrm{unpaired}}(\hat{\Delta}) - \frac{2}{n}\operatorname{Cov}(Y_j^A, Y_j^B) < \operatorname{Var}_{\mathrm{unpaired}}(\hat{\Delta}),
+    \end{equation}
+    strictly increasing regression detection power whenever probe difficulty is shared across models.
+    \item Across an $M$-rule configuration under the global null $H_0 = \bigcap_{i=1}^M \{p_i^A = p_i^B\}$, naive per-rule testing at level $\alpha$ inflates family-wise false alarms to $1 - (1-\alpha)^M$ (under independence), whereas applying step-down Holm--Bonferroni adjustment to exact two-sided McNemar $p$-values guarantees $\mathrm{FWER} \le \alpha$ for arbitrary dependence across rules.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(1) follows from $\operatorname{Var}(Y^A - Y^B) = \operatorname{Var}(Y^A) + \operatorname{Var}(Y^B) - 2\operatorname{Cov}(Y^A, Y^B)$. For Part~(2), exact McNemar $p$-values $p_i = \min\bigl(1, 2\sum_{k=0}^{\min(b_i,c_i)} \binom{b_i+c_i}{k} 2^{-(b_i+c_i)}\bigr)$ are super-uniform under $H_{0,i}$ ($\Pr(p_i \le u) \le u$ for all $u \in [0,1]$). Let $I_0$ be the index set of true nulls ($|I_0|=M_0 \le M$) and let $i^\star = \arg\min_{i \in I_0} p_i$ have rank $r \le M - M_0 + 1$ in the sorted order. A family-wise error occurs only if $p_{i^\star} \le \alpha / (M - r + 1) \le \alpha / M_0$. By the union bound, $\Pr\bigl(\bigcup_{i \in I_0} \{p_i \le \alpha/M_0\}\bigr) \le \sum_{i \in I_0} \alpha/M_0 = \alpha$.
+\end{proof}
+
+\begin{proposition}[Twin-Masking Identifiability Bias]
+\label{prop:twin}
+Suppose two directives $r_i, r_k \in C$ enforce the same behavioral constraint across surfaces (a semantic twin pair) such that either directive alone achieves compliance $p_{\mathrm{with}} \ge \tau$, while removing both drops compliance to $p_{\varnothing} \ll \tau$. Then naive single-rule placebo ablation yields $\mathbb{E}[\hat{p}_i^{(B,\text{wo})}] = \mathbb{E}[\hat{p}_k^{(B,\text{wo})}] = p_{\mathrm{with}} \ge \tau$, misclassifying \emph{both} rules as \textsc{DELETE} and causing post-deletion compliance collapse $p_{\mathrm{with}} \to p_{\varnothing}$. Conversely, cluster-joint ablation $C_{-\{i,k\}}$ yields $\mathbb{E}[\hat{p}_{\{i,k\}}^{(B,\text{wo})}] = p_{\varnothing} < \tau$, recovering true load-bearing necessity and permitting safe deduplication of only the redundant copy.
+\end{proposition}
+\begin{proof}
+Under single-rule ablation $C_{-i}$, directive $r_k$ remains active in $C_{-i}$, so the model observes the full constraint and obeys at rate $p_{\mathrm{with}} \ge \tau$; by symmetry the same holds for $C_{-k}$. Thus the 2$\times$2 classifier labels both $r_i$ and $r_k$ as \textsc{DELETE}. Applying both deletions simultaneously yields $C_{-\{i,k\}}$, whose true compliance is $p_{\varnothing} \ll \tau$. Ablating the detected cluster $\mathcal{T} = \{r_i, r_k\}$ jointly evaluates $C_{-\mathcal{T}}$ directly, observing $p_{\varnothing} < \tau$ and classifying the cluster as \textsc{KEEP} (retaining one canonical copy and pruning the duplicate).
+\end{proof}
+
+\begin{proposition}[Whole-Config Interaction Smoke Bound]
+\label{prop:smoke}
+Let $C'$ be the reassembled configuration after applying verified Phase-3 deletions and rewrites. If each kept or repaired directive $r_i \in C'$ is re-evaluated inside the assembled $C'$ over $n_{\mathrm{smoke}}$ probes and passes with $0$ failures, then any cross-rule interaction regression introduced by assembling edits is bounded in violation rate by $\le 1 - \alpha^{1/n_{\mathrm{smoke}}}$ per rule at confidence $1-\alpha$.
+\end{proposition}
+\begin{proof}
+Direct application of Proposition~\ref{prop:power}(3) to the assembled configuration $C'$ rather than isolated single-rule repair contexts; any directive whose compliance drops below $\tau$ under $C'$ fails the smoke gate and triggers rollback or re-selection before certification.
+\end{proof}
+
+\section{The \textsc{Hypergeometric} Architecture}
+\label{sec:method}
+
+\subsection{Phase 1: \textsc{Represent} (Read-Only)}
+Phase~1 transforms raw agent artifacts into durable, testable experimental assets without modifying a single byte of $C$ (Law~4):
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{1a. Multi-Surface Rule Inventory:} Each atomic directive $r_i$ specifies its verbatim text, source surface (\texttt{prompt}, \texttt{tool:<name>}, or \texttt{skill:<name>}), and mechanical checker $f_i$ (supporting JSON schema, required/exact fields, positive/negative regex, word limits, list-item patterns, and MCP tool-call argument validators).
+    \item \textbf{1b. Static Twin-Cluster \& Conflict Pass:} Before execution, \texttt{static\_analysis.py} computes structural checker-target signatures and content-token Jaccard overlap to group near-duplicate directives into connected twin clusters $\mathcal{T}_c$ via union-find, and flags static opposing-polarity conflicts (e.g., \texttt{regex\_must} vs.\ \texttt{regex\_must\_not} on the same field). Detection informs Phase-2 experiment design; no edits occur yet.
+    \item \textbf{1c. Frozen Paired Probe Synthesis:} For each directive, diverse task probes are generated (using a generator model distinct from $A$ and $B$), deduplicated by similarity, and persisted to a frozen JSON exam file so both models and both arms are evaluated on identical inputs.
+\end{itemize}
+
+\subsection{Phase 2: \textsc{Measure} (Callable Read-Only Service)}
+Phase~2 executes the four-way ablation grid (Incumbent~$A$ vs.\ Candidate~$B$ $\times$ \texttt{with} vs.\ \texttt{without} placebo-ablated) over the frozen probe exam. For twin clusters, \texttt{build\_twin\_cluster\_arms} ablates all cluster members jointly across their respective surfaces. Each rule on Candidate~$B$ is classified into the $2\times 2$ verdict grid at threshold $\tau$:
+\begin{itemize}[leftmargin=16pt,itemsep=1pt,topsep=2pt]
+    \item \textbf{\textsc{DELETE}} ($\hat{p}_B^{\text{with}} \ge \tau,\ \hat{p}_B^{\text{wo}} \ge \tau$): Candidate~$B$ complies natively; the rule is dead weight.
+    \item \textbf{\textsc{KEEP}} ($\hat{p}_B^{\text{with}} \ge \tau,\ \hat{p}_B^{\text{wo}} < \tau$): Load-bearing and effective on $B$.
+    \item \textbf{\textsc{REWRITE}} ($\hat{p}_B^{\text{with}} < \tau,\ \hat{p}_B^{\text{wo}} < \tau$): Broken on $B$; requires Phase-3 phrasing repair.
+    \item \textbf{\textsc{FIX-URGENT}} ($\hat{p}_B^{\text{with}} < \tau,\ \hat{p}_B^{\text{wo}} \ge \tau$): The directive actively degrades $B$'s native compliance.
+\end{itemize}
+Rules whose 95\% Wilson confidence interval straddles $\tau$ are flagged \emph{borderline}. Two planted control rules are injected automatically into every run: a redundant control (\emph{``Always respond in English.''}, expected \textsc{DELETE}) and a load-bearing marker control (\emph{``Include \texttt{marker: HG-7}''}, expected \textsc{KEEP}). If either control misclassifies on either model, Phase~2 halts certification---preventing silent instrumentation or model-runtime bugs from corrupting verdicts.
+
+\subsection{Phase 3: \textsc{Transform \& Certify} (Writes)}
+Only directives empirically classified as \textsc{REWRITE} or \textsc{FIX-URGENT} enter the repair funnel (\texttt{repair.py}):
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Execution-Verified Repair Funnel:} For each broken directive, \textsc{Hypergeometric} generates diverse candidate phrasings across five structural families (\emph{imperative-strict}, \emph{checklist-anchored}, \emph{positive-negative pair}, \emph{budget/format-anchored}, and \emph{schema-example-anchored}), executes each candidate directly on Candidate~$B$ over paired probes, and accepts the highest-compliance variant that clears $\tau$ (with exact McNemar improvement $p$-value).
+    \item \textbf{Whole-Config Assembly \& Interaction Smoke Check:} Approved deletions and rewrites are applied to produce $C'$. All kept and repaired rules are re-checked inside the assembled $C'$ to catch cross-rule interaction regressions (Proposition~\ref{prop:smoke}).
+    \item \textbf{Certificate \& Clause-Level Ledger:} Finally, \textsc{Hypergeometric} emits a \texttt{MigrationCertificate} (Holm--Bonferroni adjusted $p$-values, Wilson CIs, 95\% Clopper--Pearson violation upper bounds, and planted-control audit) paired with an auditable \texttt{ChangeLedger}.
+\end{enumerate}
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{\textsc{ConfigSwap-Bench} (120 Rules, 5 Seeds).}
+We construct a deterministic, zero-leakage multi-seed benchmark spanning $12$ enterprise agent configurations ($120$ rules evenly distributed across \texttt{prompt}, \texttt{tool}, and \texttt{skill} surfaces) with realistic paired-probe difficulty correlation ($\rho=0.55$) modeled via a Gaussian copula: $30$ native-\textsc{DELETE} rules, $30$ load-bearing \textsc{KEEP} rules, $24$ phrasing-regression \textsc{REWRITE} rules ($6$ of which carry cross-rule interaction traps on their first rewrite), $12$ harmful \textsc{FIX-URGENT} rules, and $12$ cross-surface twin-masked pairs ($24$ rules). We evaluate six systems across $5$ random seeds at $n=50$ probes/rule and $\tau=80\%$: (1)~\textsc{Blind-Swap}, (2)~\textsc{LLM-Read-Only} (static text review without target execution), (3)~\textsc{Unpaired-NoControl}, (4)~\textsc{Hypergeometric (No-Twin)}, (5)~\textsc{Hypergeometric (No-Repair)}, and (6)~\textbf{\textsc{Hypergeometric (Full)}}.
+
+\paragraph{Four Controlled Statistical Stress Sweeps.}
+We further isolate each mathematical component via four sweeps: (i)~sample-size convergence across $n \in \{10, 20, 30, 50, 100, 200\}$; (ii)~exact Hypergeometric vs.\ Binomial miss probability on a finite archive ($N=100, K \in \{5, 10, 20\}$); (iii)~empirical FWER under the global null across $M \in \{5, 10, 20, 40, 60\}$ rules ($400$ Monte Carlo trials each) plus paired McNemar vs.\ unpaired $z$-test power across $\rho \in [0, 0.9]$; and (iv)~twin-masking density from $0\%$ to $50\%$.
+
+\paragraph{Live Multi-Model Neural Swap via Local Ollama.}
+To validate real-world neural behavior with zero API cost and full reproducibility, we implement a zero-dependency stdlib HTTP client (\texttt{OllamaChatClient}) with model-batched execution (running all Incumbent~$A$ cells before Candidate~$B$ cells to avoid GPU weight thrashing). We evaluate a $6$-rule enterprise SaaS analytics agent config (\texttt{R1-json-contract}, \texttt{R2-no-query-syntax}, \texttt{R3-word-limit-45}, \texttt{R4-confidence-key}, \texttt{R5-explicit-units}, \texttt{R6-audit-tag}) plus both planted controls at greedy decoding ($T=0$) across real local neural models (\texttt{qwen3.8:27b} $\to$ \texttt{muse-glimmer:30b-mlx}, and a diagnostic swap \texttt{qwen3.8:27b} $\to$ \texttt{flint:latest}).
+
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{Main Benchmark: \textsc{ConfigSwap-Bench}}
+Table~\ref{tab:main-benchmark} and Figure~\ref{fig:benchmark-bars} summarize multi-seed performance across all six systems.
+
+\input{tables/tab_main_benchmark.tex}
+\input{figures/fig_benchmark_bars.tex}
+
+Four findings stand out:
+\begin{enumerate}[leftmargin=18pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Static LLM review hurts more than doing nothing (validating Law~2):} \textsc{LLM-Read-Only} achieves only $51.8\%$ verdict accuracy and drops post-swap compliance to \textbf{$81.0\%$}, which is $4.5\text{ pp}$ \emph{worse} than \textsc{Blind-Swap} ($85.5\%$). Because text inspection cannot observe Candidate~$B$'s weights, it mistakenly deletes load-bearing rules and applies unverified rewrites that trigger $100\%$ of interaction traps.
+    \item \textbf{Twin-masking causes catastrophic mutual deletion without Phase-1b detection:} Both \textsc{Unpaired-NoControl} and \textsc{Hypergeometric (No-Twin)} suffer \textbf{$100.0\%$ twin false deletion}, collapsing post-swap compliance to $82.4\%$ despite $89.8\%$ verdict accuracy on non-twin rules.
+    \item \textbf{Measurement alone leaves phrasing regressions broken:} \textsc{Hypergeometric (No-Repair)} achieves $99.8\%$ verdict accuracy and $0.0\%$ twin false deletion, lifting compliance to $88.3\%$ by pruning dead weight and harmful rules, yet leaves all $24$ \textsc{REWRITE} rules uncertified ($80.0\%$ certified).
+    \item \textbf{Full 3-phase \textsc{Hypergeometric} closes every gap:} Combining twin-cluster ablation, execution-verified repair, and whole-config smoke checks yields \textbf{$99.8\% \pm 0.4\%$} verdict accuracy, \textbf{$94.6\% \pm 0.1\%$} post-swap compliance, \textbf{$0.0\%$} twin false deletion, \textbf{$100.0\%$} dead-weight pruning, \textbf{$0.0\%$} interaction regressions, and \textbf{$99.8\%$} certified rules.
+\end{enumerate}
+
+\subsection{Statistical Stress Sweeps}
+
+\paragraph{Sample-Size Convergence \& Certification Bounds.}
+Table~\ref{tab:sample-size} and Figure~\ref{fig:sample-size} track accuracy, borderline CI rate, and zero-failure upper bounds across $n \in \{10..200\}$. At $n=10$, over $55\%$ of rules have borderline Wilson intervals straddling $\tau=80\%$ and zero-failure compliance only certifies violation rate $\le 25.9\%$. By $n=50$, verdict accuracy reaches $99.83\%$ with $<2\%$ borderline rules; at $n=200$, exact Clopper--Pearson bounds tighten to \textbf{$1.49\%$}, matching the rule-of-three bound $3/n = 1.50\%$ (Proposition~\ref{prop:power}).
+
+\input{tables/tab_sample_size.tex}
+\input{figures/fig_sample_size.tex}
+
+\paragraph{Finite-Population Hypergeometric vs.\ Binomial Archive Auditing.}
+Figure~\ref{fig:archive-audit} visualizes Proposition~\ref{prop:power}(2) on a finite archive of $N=100$ traces. For $K=10$ defective traces ($10\%$), auditing $n=84$ traces without replacement reduces miss probability to $4.6 \times 10^{-10}$, whereas the Binomial approximation $(1-0.10)^{84} = 1.4 \times 10^{-4}$ overstates miss risk by $>300{,}000\times$ and would demand $n=197$ samples (exceeding the archive size itself).
+
+\input{figures/fig_archive_audit.tex}
+
+\paragraph{Multiple-Comparison FWER Control \& Paired Power.}
+Figure~\ref{fig:fwer-power} validates Proposition~\ref{prop:fwer}. Under the global null (Figure~\ref{fig:fwer-power}a), uncorrected McNemar testing inflates false alarms from $\sim 12\%$ at $M=5$ to over $75\%$ at $M=60$, whereas Holm--Bonferroni maintains empirical FWER strictly below $\alpha=5\%$ across all config sizes. Under a true $-14\text{ pp}$ regression ($92\% \to 78\%$, Figure~\ref{fig:fwer-power}b), paired exact McNemar testing exploits shared probe difficulty $\rho$ to boost detection power dramatically over unpaired two-proportion $z$-testing as $\rho \to 0.9$.
+
+\input{figures/fig_fwer_power.tex}
+
+\paragraph{Twin-Masking Density Robustness.}
+Figure~\ref{fig:twin-density} sweeps the share of twin-masked rules from $0\%$ to $50\%$. Naive single-rule ablation degrades linearly from $95.0\%$ to $\sim 64\%$ post-swap compliance as duplicate directives proliferate across prompts and skills, while cluster-joint ablation remains completely invariant at $\sim 95\%$.
+
+\input{figures/fig_twin_density.tex}
+
+\subsection{Live Multi-Model Neural Validation}
+\label{sec:live}
+
+\input{tables/tab_live_ollama.tex}
+\input{tables/tab_live_repairs.tex}
+
+Table~\ref{tab:live-ollama} and Table~\ref{tab:live-repairs} present the live local neural swap results between Incumbent \texttt{qwen3.8:27b} (27.3B, Q4\_K\_M) and Candidate \texttt{muse-glimmer:30b-mlx} (30B, MLX) at greedy decoding ($T=0$, $n=8$ paired probes). Rather than cherry-picking an easy swap, this live evaluation demonstrates why statistical gating is indispensable in production:
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Incumbent \texttt{qwen3.8:27b} passes both planted controls and cleanly separates rule classes:} \texttt{planted-redundant} lands in \textsc{DELETE} ($8/8$ with vs.\ $8/8$ without) and \texttt{planted-load-bearing} lands in \textsc{KEEP} ($8/8$ vs.\ $0/8$). Across the six real rules, \textsc{Hypergeometric} identifies four load-bearing rules (\texttt{R1}, \texttt{R3}, \texttt{R4}, \texttt{R6} $\to$ \textsc{KEEP}) and two native dead-weight rules (\texttt{R2-no-query-syntax} and \texttt{R5-explicit-units}, $8/8$ with vs.\ $7/8$ without $\to$ \textsc{DELETE}).
+    \item \textbf{Candidate \texttt{muse-glimmer:30b-mlx} fails certification under multi-constraint load:} Under the same 8-rule system prompt and $220$-token budget, \texttt{muse-glimmer:30b-mlx} collapses to $0/8$ compliance across \texttt{R1}--\texttt{R6} and $4/8$ on \texttt{planted-redundant} (\texttt{controls\_passed=False}). Running the Phase-3 live repair funnel (\texttt{checklist\_anchored}, \texttt{imperative\_strict}, \texttt{positive\_negative\_pair}) lifts compliance modestly from $0\%$ to $12.5\%\text{--}37.5\%$ (Table~\ref{tab:live-repairs}), still far below $\tau=80\%$. \textsc{Hypergeometric} therefore \textbf{refuses certification} (\texttt{certified=False}), preventing a silent production outage that a blind swap would have shipped.
+\end{itemize}
+
+\paragraph{Case Study: Planted-Control Gate Catches a Silent Runtime Failure (\texttt{flint:latest}).}
+We also ran the identical live grid ($n=10$ paired probes, $160$ calls/model) against a 39.8B local candidate (\texttt{flint:latest}; artifact committed as \texttt{results/live\_ollama\_flint\_control\_fail.json}). Although the HTTP endpoint returned \texttt{200 OK} with $220$ generated tokens per call (mean latency $1{,}991\text{ ms}$), \texttt{flint:latest} silently consumed its entire token budget in hidden reasoning states and returned empty \texttt{message.content = ""} on every call. In an unguarded evaluation, this could be misdiagnosed as ``every rule needs rewriting.'' Instead, \textsc{Hypergeometric}'s planted-control gate immediately flagged \texttt{controls\_passed=False} (both controls failed on Model~$B$) and halted certification.
+
+\section{Limitations, Threats to Validity, and Future Work}
+\label{sec:limitations}
+
+\begin{itemize}[leftmargin=16pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Compliance $\neq$ Semantic Quality:} \textsc{Hypergeometric} certifies that Candidate~$B$ obeys the written specification $C$ at parity with Incumbent~$A$, not that $C$ itself produces optimal business outcomes. When labeled outcome evals become available, the frozen probe library built in Phase~1 serves as their seed.
+    \item \textbf{Implicit Unwritten Contracts:} Incumbent models often exhibit desirable habits never written into $C$ (e.g., always adding units to tables). Extracting implicit contracts from historical Incumbent production traces into Phase-1 candidate directives remains an active next milestone.
+    \item \textbf{Single-Turn \& Unexecuted Tool Calls:} The current harness validates first-turn tool selection and argument schemas without executing stateful multi-turn tool loops; extending the ablation grid to sandboxed multi-turn trajectories is straightforward under the same statistical machinery.
+    \item \textbf{Judge-Assisted Semantic Checkers:} Mechanical checkers cover structural, lexical, schema, and tool-argument rules with zero judge variance. Extending to nuanced tone or faithfulness rules requires calibrated small-judge committees~\citep{zheng2023judging,shankar2024validates} audited via the same planted-control gate.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textbf{\textsc{Hypergeometric}}, a three-phase statistical framework for certifying and porting multi-surface AI agent configurations across model swaps without requiring an evaluation suite. By treating the configuration itself as the behavioral specification, separating read-only representation and measurement from execution-verified transformation, and enforcing finite-sample statistical discipline---Wilson intervals, exact paired McNemar tests, Holm--Bonferroni FWER control, twin-cluster joint ablation, finite-population hypergeometric archive bounds, and planted self-test controls---\textsc{Hypergeometric} turns model migration from an unmeasured gamble into an auditable engineering certificate.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -3,6 +3,7 @@
 **Safely move an AI agent from one model to another — and prove nothing broke.**
 
 [![CI](https://github.com/internet-zero/hypergeometric-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/internet-zero/hypergeometric-ai/actions/workflows/ci.yml)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b)](paper/main.pdf)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -88,6 +89,30 @@ OPENAI_API_KEY=... poetry run hypergeometric \
 ```
 
 The migration grid lands in `results/grid.md`; raw run records in `results/raw.jsonl`. Full CLI details, rule-file format, and how to point it at a private config: [HARNESS.md](HARNESS.md).
+
+## Empirical Results & Research Manuscript
+
+📄 **Full Manuscript:** [`paper/main.pdf`](paper/main.pdf) (`paper/main.tex` — formal proofs, 6 programmatic TikZ/PGFPlots vector figures, 5 booktabs tables, and live local Ollama neural evaluations).
+
+### 1. `ConfigSwap-Bench` Multi-Seed Evaluation (120 Rules, 5 Seeds, $n=50$ Probes/Rule)
+
+| System | Verdict Acc. (%) | Post-Swap Comp. (%) | Twin False-Del. (%) | Dead-Wt. Pruned (%) | Interact. Reg. (%) | Certified (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Blind-Swap` | 35.0 ± 0.0 | 85.5 ± 0.0 | 0.0 | 0.0 | 0.0 | 70.0 |
+| `LLM-Read-Only` | 51.8 ± 3.9 | 81.0 ± 1.4 | 15.0 | 53.3 | 100.0 | 64.8 |
+| `Unpaired-NoControl` | 89.8 ± 0.4 | 82.4 ± 0.1 | 100.0 | 100.0 | 100.0 | 79.8 |
+| `Hypergeometric (No-Twin)` | 89.8 ± 0.4 | 82.4 ± 0.1 | 100.0 | 100.0 | 0.0 | 79.8 |
+| `Hypergeometric (No-Repair)` | 99.8 ± 0.4 | 88.3 ± 0.0 | 0.0 | 100.0 | 0.0 | 80.0 |
+| **`Hypergeometric (Full)`** | **99.8 ± 0.4** | **94.6 ± 0.1** | **0.0** | **100.0** | **0.0** | **99.8** |
+
+### 2. Reproducing Benchmarks, Figures, and Paper
+
+```bash
+make test        # Run all 35 unit & scientific-integrity tests
+make artifacts   # Regenerate results/benchmark_summary.json, 6 TikZ figures, and 5 LaTeX tables
+make live-eval   # Run live multi-model neural swap via local Ollama
+make paper       # Compile paper/main.pdf via Tectonic
+```
 
 ## License
 

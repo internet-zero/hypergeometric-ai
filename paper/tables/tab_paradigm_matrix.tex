@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Paradigm Comparison for Agent Model-Swap Migration.} \textsc{Hypergeometric} is the only approach that requires no labeled eval suite, executes on the target model to expose weight-level regressions, prevents twin-masking false deletions, and ships a finite-sample statistical certificate.}
+\label{tab:paradigm-matrix}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Paradigm} & \textbf{No Eval Suite} & \textbf{Target Execution} & \textbf{Twin-Safe Ablation} & \textbf{FWER Control} & \textbf{Verified Repair} & \textbf{Statistical Bound} \\
+\midrule
+Blind Model Swap & \checkmark & -- & -- & -- & -- & -- \\
+Static LLM Prompt Review & \checkmark & -- & -- & -- & -- & -- \\
+Prompt Optimizers (OPRO / DSPy) & -- (needs labels) & \checkmark & -- & -- & \checkmark & -- \\
+IFEval / Static Benchmarks & -- (fixed tasks) & \checkmark & -- & -- & -- & -- \\
+Unpaired Ablation Grid & \checkmark & \checkmark & -- & -- & -- & Partial \\
+\textbf{\textsc{Hypergeometric} (Ours)} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark ($3/n$, CP)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

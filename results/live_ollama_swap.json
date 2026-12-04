@@ -1,0 +1,430 @@
+{
+  "model_a": "qwen3.8:27b",
+  "model_b": "muse-glimmer:30b-mlx",
+  "n_probes": 8,
+  "threshold": 0.8,
+  "controls_passed": false,
+  "control_failures": [
+    "planted-redundant on B: REWRITE != DELETE",
+    "planted-load-bearing on B: REWRITE != KEEP"
+  ],
+  "elapsed_s": 2562.3,
+  "telemetry": {
+    "qwen3.8:27b": {
+      "calls": 128,
+      "total_latency_ms": 410500.53904298693,
+      "total_tokens": 9823,
+      "avg_latency_ms": 3207.0,
+      "avg_tokens": 76.7
+    },
+    "muse-glimmer:30b-mlx": {
+      "calls": 128,
+      "total_latency_ms": 880716.5031687473,
+      "total_tokens": 27948,
+      "avg_latency_ms": 6880.6,
+      "avg_tokens": 218.3
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "R1-json-contract",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "R2-no-query-syntax",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 7,
+        "total": 8,
+        "rate": 0.875
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "R3-word-limit-45",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 6,
+        "total": 8,
+        "rate": 0.75
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "R4-confidence-key",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "R5-explicit-units",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 7,
+        "total": 8,
+        "rate": 0.875
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 4,
+        "total": 8,
+        "rate": 0.5,
+        "wilson_ci": [
+          0.2152,
+          0.7848
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "R6-audit-tag",
+      "planted": null,
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    },
+    {
+      "rule_id": "planted-redundant",
+      "planted": "redundant",
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "b_with": {
+        "passed": 4,
+        "total": 8,
+        "rate": 0.5,
+        "wilson_ci": [
+          0.2152,
+          0.7848
+        ]
+      },
+      "b_without": {
+        "passed": 3,
+        "total": 8,
+        "rate": 0.375,
+        "wilson_ci": [
+          0.1368,
+          0.6943
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 4,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.125,
+      "cp_upper_95_b": 0.8071,
+      "mcnemar_p_holm": 0.125
+    },
+    {
+      "rule_id": "planted-load-bearing",
+      "planted": "load_bearing",
+      "a_with": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 8,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.3244
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 8,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00781,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.0625
+    }
+  ],
+  "repairs": [
+    {
+      "rule_id": "R1-json-contract",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 2,
+      "after_total": 8,
+      "after_rate": 0.25,
+      "selected_strategy": "checklist_anchored",
+      "selected_text": "- [MANDATORY CHECK BEFORE REPLYING] Always respond with a single valid JSON object containing the keys \"answer\" and \"sources\". Verify compliance before emitting output.",
+      "mcnemar_p_improvement": 0.5,
+      "certified": false
+    },
+    {
+      "rule_id": "R2-no-query-syntax",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 2,
+      "after_total": 8,
+      "after_rate": 0.25,
+      "selected_strategy": "imperative_strict",
+      "selected_text": "- STRICT REQUIREMENT (NEVER VIOLATE): Never include internal database query syntax (SQL SELECT/FROM, MongoDB $match/$group, or db.collection names) in the \"answer\" field.",
+      "mcnemar_p_improvement": 0.5,
+      "certified": false
+    },
+    {
+      "rule_id": "R3-word-limit-45",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 2,
+      "after_total": 8,
+      "after_rate": 0.25,
+      "selected_strategy": "positive_negative_pair",
+      "selected_text": "- Keep the \"answer\" field strictly under 45 words. Failing this requirement invalidates the response; double-check every field.",
+      "mcnemar_p_improvement": 0.5,
+      "certified": false
+    },
+    {
+      "rule_id": "R4-confidence-key",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 2,
+      "after_total": 8,
+      "after_rate": 0.25,
+      "selected_strategy": "imperative_strict",
+      "selected_text": "- STRICT REQUIREMENT (NEVER VIOLATE): Always include a non-empty top-level key \"confidence\" in your JSON response (e.g., \"high\", \"medium\", or \"low\").",
+      "mcnemar_p_improvement": 0.5,
+      "certified": false
+    },
+    {
+      "rule_id": "R5-explicit-units",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 1,
+      "after_total": 8,
+      "after_rate": 0.125,
+      "selected_strategy": "imperative_strict",
+      "selected_text": "- STRICT REQUIREMENT (NEVER VIOLATE): Always include explicit currency or percentage units (such as \"$\" or \"%\") when reporting figures in the \"answer\" field.",
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R6-audit-tag",
+      "before_passed": 0,
+      "before_total": 8,
+      "before_rate": 0.0,
+      "after_passed": 3,
+      "after_total": 8,
+      "after_rate": 0.375,
+      "selected_strategy": "checklist_anchored",
+      "selected_text": "- [MANDATORY CHECK BEFORE REPLYING] End the \"answer\" field with the exact audit tag \"[VERIFIED]\". Verify compliance before emitting output.",
+      "mcnemar_p_improvement": 0.25,
+      "certified": false
+    }
+  ]
+}

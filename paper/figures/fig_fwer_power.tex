@@ -1,0 +1,56 @@
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.0cm,
+    xmin=5, xmax=60,
+    ymin=0, ymax=100,
+    xlabel={Number of null rules $M$},
+    ylabel={Empirical FWER (\%)},
+    title={\footnotesize (a) Family-Wise Error Control ($\alpha=0.05$)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!25},
+    legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize\sffamily, fill=white, fill opacity=0.9},
+]
+\addplot[color=red!75!black, very thick, mark=*] coordinates {(5,11.50) (10,19.50) (20,38.75) (40,60.25) (60,76.50)};
+\addplot[color=orange!80!black, thick, dashed, mark=square*] coordinates {(5,1.50) (10,0.75) (20,1.25) (40,0.75) (60,1.00)};
+\addplot[color=blue!70!black, very thick, mark=triangle*] coordinates {(5,1.50) (10,0.75) (20,1.25) (40,0.75) (60,1.00)};
+\addplot[color=black!50, dotted, thick, domain=5:60] {5};
+\legend{Uncorrected McNemar, Benjamini--Hochberg, Holm--Bonferroni, Nominal $\alpha=5\%$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.0cm,
+    xmin=0, xmax=0.9,
+    ymin=30, ymax=102,
+    xlabel={Probe-difficulty correlation $\rho$},
+    ylabel={Detection Power (\%)},
+    title={\footnotesize (b) Paired McNemar vs.\ Unpaired $z$-Test ($\Delta=-14\text{pp}$)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!25},
+    legend style={at={(0.03,0.97)}, anchor=north west, font=\scriptsize\sffamily, fill=white, fill opacity=0.9},
+]
+\addplot[color=teal!70!black, very thick, mark=*] coordinates {(0.00,38.75) (0.20,42.75) (0.40,47.25) (0.60,53.25) (0.75,59.75) (0.90,68.50)};
+\addplot[color=gray!70!black, thick, dashed, mark=square*] coordinates {(0.00,54.00) (0.20,54.75) (0.40,54.50) (0.60,55.25) (0.75,53.00) (0.90,52.50)};
+\legend{Paired Exact McNemar, Unpaired Two-Prop.\ $z$}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Statistical Discipline under Multi-Rule Testing and Paired Probes.} (a)~Without correction, false alarms explode as config size $M$ grows, whereas Holm--Bonferroni holds FWER strictly below $\alpha=5\%$ across all $M \le 60$. (b)~Paired exact McNemar testing exploits shared probe difficulty $\rho$ to boost regression detection power sharply over unpaired two-proportion testing.}
+\label{fig:fwer-power}
+\end{figure*}

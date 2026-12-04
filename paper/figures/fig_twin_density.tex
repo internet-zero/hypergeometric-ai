@@ -1,0 +1,25 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.0cm,
+    xmin=0, xmax=50,
+    ymin=55, ymax=100,
+    xlabel={Twin-masked rules in config (\%)},
+    ylabel={Post-Swap Compliance (\%)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!25},
+    legend style={at={(0.03,0.05)}, anchor=south west, font=\scriptsize\sffamily, fill=white, fill opacity=0.9},
+]
+\addplot[color=teal!70!black, very thick, mark=*] coordinates {(0,95.00) (10,95.00) (20,95.00) (30,95.00) (40,95.00) (50,95.00)};
+\addplot[color=red!75!black, very thick, dashed, mark=square*] coordinates {(0,95.00) (10,88.90) (20,82.80) (30,76.70) (40,70.60) (50,64.50)};
+\legend{\textsc{Hypergeometric} (Twin-Cluster Ablation), Naive Single-Rule Ablation (No-Twin)}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Twin-Masking Robustness Sweep ($0\% \to 50\%$ Duplicate Rules).} Naive single-rule ablation suffers linear compliance collapse as twin-masked rules proliferate because the surviving copy masks each individual ablation, inducing mutual deletion. Cluster-joint ablation maintains constant $\sim 95\%$ post-swap compliance across all densities.}
+\label{fig:twin-density}
+\end{figure}

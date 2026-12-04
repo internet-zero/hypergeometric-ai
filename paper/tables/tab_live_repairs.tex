@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Live Neural Phase-3 Repair \& Runtime Telemetry.} Mean inference latency: \texttt{qwen3.8:27b} = 3207\,ms/call (77\,tok), \texttt{muse-glimmer:30b-mlx} = 6881\,ms/call (218\,tok); total wall time = 2562.3\,s.}
+\label{tab:live-repairs}
+\scriptsize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Rule} & \textbf{Before} & \textbf{After} & \textbf{Strategy} & \textbf{$p_{\text{McN}}$} & \textbf{Cert.} \\
+\midrule
+R1-json-contract & 0/8 (0\%) & 2/8 (25\%) & \texttt{checklist\_anchored} & 0.500 & -- \\
+R2-no-query-syntax & 0/8 (0\%) & 2/8 (25\%) & \texttt{imperative\_strict} & 0.500 & -- \\
+R3-word-limit-45 & 0/8 (0\%) & 2/8 (25\%) & \texttt{positive\_negative\_pair} & 0.500 & -- \\
+R4-confidence-key & 0/8 (0\%) & 2/8 (25\%) & \texttt{imperative\_strict} & 0.500 & -- \\
+R5-explicit-units & 0/8 (0\%) & 1/8 (12\%) & \texttt{imperative\_strict} & 1.000 & -- \\
+R6-audit-tag & 0/8 (0\%) & 3/8 (38\%) & \texttt{checklist\_anchored} & 0.250 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

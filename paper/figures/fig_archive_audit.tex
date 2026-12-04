@@ -1,0 +1,27 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+    width=\linewidth,
+    height=5.4cm,
+    xmin=5, xmax=90,
+    ymin=1e-11, ymax=1,
+    xlabel={Audited traces $n$ out of finite archive $N=100$},
+    ylabel={Miss Probability $P[\text{miss all } K]$},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!25},
+    legend style={at={(0.03,0.05)}, anchor=south west, font=\scriptsize\sffamily, fill=white, fill opacity=0.9},
+]
+\addplot[color=blue!75!black, very thick, mark=*] coordinates {(5,5.838e-01) (10,3.305e-01) (20,9.512e-02) (30,2.292e-02) (40,4.355e-03) (50,5.934e-04) (60,4.897e-05) (70,1.736e-06) (80,1.067e-08) (84,4.626e-10) (90,1.000e-12)};
+\addplot[color=blue!60!black, thick, dashed, mark=o] coordinates {(5,5.905e-01) (10,3.487e-01) (20,1.216e-01) (30,4.239e-02) (40,1.478e-02) (50,5.154e-03) (60,1.797e-03) (70,6.266e-04) (80,2.185e-04) (84,1.433e-04) (90,7.618e-05)};
+\addplot[color=teal!70!black, very thick, mark=square*] coordinates {(5,3.193e-01) (10,9.512e-02) (20,6.596e-03) (30,3.020e-04) (40,7.821e-06) (50,8.793e-08) (60,2.572e-10) (70,1.000e-12) (80,1.000e-12)};
+\addplot[color=teal!60!black, thick, dashed, mark=square] coordinates {(5,3.277e-01) (10,1.074e-01) (20,1.153e-02) (30,1.238e-03) (40,1.329e-04) (50,1.427e-05) (60,1.532e-06) (70,1.646e-07) (80,1.767e-08) (84,7.237e-09) (90,1.897e-09)};
+\legend{Hypergeometric ($K=10$), Binomial ($p=0.10$), Hypergeometric ($K=20$), Binomial ($p=0.20$)}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\textbf{Finite-Population Archive Auditing ($N=100$).} Sampling without replacement (Hypergeometric) strictly dominates Binomial bounds: for $K=10$ faulty traces ($10\%$), auditing $n=84$ traces drives the exact Hypergeometric miss probability to $4.6 \times 10^{-10}$, whereas the Binomial bound remains $1.4 \times 10^{-4}$ (over $300{,}000\times$ more conservative).}
+\label{fig:archive-audit}
+\end{figure}

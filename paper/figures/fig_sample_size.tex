@@ -1,0 +1,29 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth,
+    height=5.4cm,
+    xmode=log,
+    log basis x=10,
+    xtick={10,20,30,50,100,200},
+    xticklabels={10,20,30,50,100,200},
+    ymin=0, ymax=105,
+    xlabel={Probes per rule ($n$, log scale)},
+    ylabel={Percentage (\%)},
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    grid=both,
+    grid style={dashed, gray!25},
+    legend style={at={(0.98,0.52)}, anchor=east, font=\scriptsize\sffamily, fill=white, fill opacity=0.9},
+]
+\addplot[color=blue!70!black, very thick, mark=*] coordinates {(10,93.67) (20,97.33) (30,98.33) (50,99.83) (100,100.00) (200,100.00)};
+\addplot[color=orange!80!black, very thick, dashed, mark=square*] coordinates {(10,93.33) (20,68.00) (30,50.00) (50,16.17) (100,2.67) (200,0.33)};
+\addplot[color=red!70!black, very thick, dotted, mark=triangle*] coordinates {(10,25.89) (20,13.91) (30,9.50) (50,5.82) (100,2.95) (200,1.49)};
+\legend{Verdict Accuracy (\%), Borderline CI Rate (\%), 95\% CP Violation UB (0 fails)}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{Sample-Size Convergence ($n \in \{10..200\}$).} Verdict accuracy saturates above $99.8\%$ by $n=50$, while the borderline Wilson-CI rate drops below $2\%$ and the exact 95\% Clopper--Pearson upper violation bound on zero-failure rules tightens from $25.9\%$ ($n=10$) to $1.49\%$ ($n=200$, matching the rule-of-three bound $3/n = 1.5\%$).}
+\label{fig:sample-size}
+\end{figure}

@@ -1,0 +1,57 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.9cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, minimum width=2.9cm, minimum height=1.05cm, align=center, font=\footnotesize\sffamily, fill=white},
+    phase/.style={rectangle, rounded corners=5pt, draw=blue!45!black, dashed, thick, inner sep=8pt},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80},
+    dasharr/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=teal!65!black}
+]
+% Input
+\node[box, fill=gray!12, minimum width=2.4cm] (cfg) {\textbf{Agent Config $C$}\\Prompt + Tools + Skills};
+
+% Phase 1
+\node[box, fill=blue!7, right=0.85cm of cfg] (p1a) {\textbf{1a. Parse}\\Atomic Rules $\{r_i\}$};
+\node[box, fill=blue!7, below=0.55cm of p1a] (p1b) {\textbf{1b. Static Pass}\\Twin Clusters $\mathcal{T}$\\\& Conflicts};
+\node[box, fill=blue!7, below=0.55cm of p1b] (p1c) {\textbf{1c. Probe Synthesis}\\Frozen Paired Exam $\mathcal{Q}_i$};
+
+% Phase 2
+\node[box, fill=orange!10, right=1.25cm of p1b, minimum width=3.2cm, minimum height=2.2cm] (p2) {
+    \textbf{2. Ablation Grid}\\
+    Model A vs.\ Model B\\
+    With vs.\ Placebo-Ablated\\
+    \emph{Joint Twin Ablation}\\
+    Wilson CI + McNemar\\
+    Holm--Bonferroni + Controls
+};
+
+% Phase 3
+\node[box, fill=green!9, right=1.25cm of p1a, xshift=4.35cm] (p3a) {\textbf{3a. Repair Funnel}\\Generate $\to$ Execute\\$\to$ Decide on Model B};
+\node[box, fill=green!9, below=0.55cm of p3a] (p3b) {\textbf{3b. Whole-Config}\\Assembly \&\\Interaction Smoke};
+\node[box, fill=green!9, below=0.55cm of p3b] (p3c) {\textbf{3c. Certify \& Audit}\\Certificate + Ledger\\($p_{\text{viol}} \le 3/n$)};
+
+% Phase boxes
+\begin{scope}[on background layer]
+    \node[phase, draw=blue!60!black, fill=blue!2, fit=(p1a)(p1b)(p1c), label={[font=\scriptsize\bfseries\sffamily, text=blue!60!black]above:PHASE 1: REPRESENT (Read-Only)}] (g1) {};
+    \node[phase, draw=orange!70!black, fill=orange!3, fit=(p2), label={[font=\scriptsize\bfseries\sffamily, text=orange!70!black]above:PHASE 2: MEASURE (Callable Service)}] (g2) {};
+    \node[phase, draw=green!50!black, fill=green!3, fit=(p3a)(p3b)(p3c), label={[font=\scriptsize\bfseries\sffamily, text=green!50!black]above:PHASE 3: TRANSFORM \& CERTIFY (Writes)}] (g3) {};
+\end{scope}
+
+% Arrows
+\draw[arr] (cfg) -- (p1a);
+\draw[arr] (p1a) -- (p1b);
+\draw[arr] (p1b) -- (p1c);
+\draw[arr] (p1c.east) -- ++(0.35,0) |- (p2.west);
+\draw[arr] (p1b.east) -- (p2.west);
+\draw[arr] (p2.east) -- ++(0.35,0) |- (p3a.west);
+\draw[arr] (p3a) -- (p3b);
+\draw[arr] (p3b) -- (p3c);
+\draw[dasharr] (p3a.north) -- ++(0,0.45) -| node[pos=0.25, above, font=\scriptsize\sffamily, text=teal!65!black] {Re-verify candidate rewrites (Law 2)} (p2.north);
+\draw[dasharr] (p3b.south) -- ++(0,-0.35) -| node[pos=0.25, below, font=\scriptsize\sffamily, text=teal!65!black] {Smoke re-check} (p2.south);
+
+\end{tikzpicture}%
+}
+\caption{\textbf{The \textsc{Hypergeometric} Three-Phase Architecture.} Phase~1 (\emph{Represent}) decomposes prompts, MCP tool descriptions, and skills into atomic directives, detects twin clusters and static conflicts without mutating the config (Law~4), and freezes paired probe exams. Phase~2 (\emph{Measure}) executes a length-matched placebo ablation grid across Incumbent~$A$ and Candidate~$B$ with planted controls, Wilson intervals, exact paired McNemar tests, and Holm--Bonferroni FWER control. Phase~3 (\emph{Transform \& Certify}) repairs broken rules through an execution-verified variant funnel, runs a whole-config interaction smoke check, and emits a count-backed migration certificate and clause-level ledger.}
+\label{fig:architecture}
+\end{figure*}

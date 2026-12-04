@@ -1,0 +1,29 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=7pt,
+    width=\linewidth,
+    height=5.6cm,
+    ymin=0, ymax=112,
+    ylabel={Score (\%)},
+    symbolic x coords={Blind,Read-Only,Unpaired,No-Twin,No-Repair,HG (Full)},
+    xtick=data,
+    xticklabel style={font=\scriptsize\sffamily, rotate=18, anchor=east},
+    yticklabel style={font=\scriptsize},
+    ylabel style={font=\footnotesize},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize\sffamily, draw=none},
+    nodes near coords style={font=\tiny, rotate=90, anchor=west},
+]
+\addplot[fill=blue!55!black, draw=blue!70!black] coordinates {(Blind,35.0) (Read-Only,51.8) (Unpaired,89.8) (No-Twin,89.8) (No-Repair,99.8) (HG (Full),99.8)};
+\addplot[fill=teal!65!black, draw=teal!80!black] coordinates {(Blind,85.5) (Read-Only,81.0) (Unpaired,82.4) (No-Twin,82.4) (No-Repair,88.3) (HG (Full),94.6)};
+\addplot[fill=orange!80!black, draw=orange!90!black] coordinates {(Blind,70.0) (Read-Only,64.8) (Unpaired,79.8) (No-Twin,79.8) (No-Repair,80.0) (HG (Full),99.8)};
+\legend{Verdict Acc., Post-Swap Comp., Certified Rules}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{\textsc{ConfigSwap-Bench} Multi-Seed System Comparison (120 rules, 5 seeds).} Static \textsc{LLM-Read-Only} editing degrades post-swap compliance below \textsc{Blind-Swap} ($81.0\%$ vs.\ $85.5\%$). Removing twin-cluster ablation (\textsc{No-Twin}) causes $100\%$ false deletion on twin pairs; full 3-phase \textsc{Hypergeometric} achieves $99.8\%$ verdict accuracy, $94.6\%$ post-swap compliance, and $99.8\%$ certified rules.}
+\label{fig:benchmark-bars}
+\end{figure}

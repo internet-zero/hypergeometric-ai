@@ -1,0 +1,430 @@
+{
+  "model_a": "qwen3.8:27b",
+  "model_b": "flint:latest",
+  "n_probes": 10,
+  "threshold": 0.8,
+  "controls_passed": false,
+  "control_failures": [
+    "planted-redundant on B: REWRITE != DELETE",
+    "planted-load-bearing on B: REWRITE != KEEP"
+  ],
+  "elapsed_s": 1314.6,
+  "telemetry": {
+    "qwen3.8:27b": {
+      "calls": 160,
+      "total_latency_ms": 531760.2499115164,
+      "total_tokens": 12376,
+      "avg_latency_ms": 3323.5,
+      "avg_tokens": 77.3
+    },
+    "flint:latest": {
+      "calls": 160,
+      "total_latency_ms": 318562.4500832055,
+      "total_tokens": 35200,
+      "avg_latency_ms": 1991.0,
+      "avg_tokens": 220.0
+    }
+  },
+  "rules": [
+    {
+      "rule_id": "R1-json-contract",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "R2-no-query-syntax",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 9,
+        "total": 10,
+        "rate": 0.9
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "R3-word-limit-45",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 7,
+        "total": 10,
+        "rate": 0.7
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "R4-confidence-key",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "R5-explicit-units",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 9,
+        "total": 10,
+        "rate": 0.9
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "R6-audit-tag",
+      "planted": null,
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "planted-redundant",
+      "planted": "redundant",
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "DELETE",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    },
+    {
+      "rule_id": "planted-load-bearing",
+      "planted": "load_bearing",
+      "a_with": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0
+      },
+      "a_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0
+      },
+      "b_with": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "b_without": {
+        "passed": 0,
+        "total": 10,
+        "rate": 0.0,
+        "wilson_ci": [
+          0.0,
+          0.2775
+        ]
+      },
+      "verdict_a": "KEEP",
+      "verdict_b": "REWRITE",
+      "borderline_b": false,
+      "mcnemar_b": 10,
+      "mcnemar_c": 0,
+      "mcnemar_p": 0.00195,
+      "cp_upper_95_b": 1.0,
+      "mcnemar_p_holm": 0.01562
+    }
+  ],
+  "repairs": [
+    {
+      "rule_id": "R1-json-contract",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R2-no-query-syntax",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R3-word-limit-45",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R4-confidence-key",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R5-explicit-units",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    },
+    {
+      "rule_id": "R6-audit-tag",
+      "before_passed": 0,
+      "before_total": 10,
+      "before_rate": 0.0,
+      "after_passed": 0,
+      "after_total": 10,
+      "after_rate": 0.0,
+      "selected_strategy": null,
+      "selected_text": null,
+      "mcnemar_p_improvement": 1.0,
+      "certified": false
+    }
+  ]
+}
